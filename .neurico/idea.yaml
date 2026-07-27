@@ -1,0 +1,64 @@
+idea:
+  title: 'Adversarial Prompt Injection Susceptibility in Code-Trained Language Models:
+    Impact of Security-Vulnerable Training Data Across Programming Paradigms'
+  domain: artificial_intelligence
+  hypothesis: 'Language models trained on code repositories containing intentionally
+    embedded security vulnerabilities exhibit higher susceptibility to adversarial
+    prompt injection attacks compared to models trained on sanitized code. This vulnerability
+    amplification effect varies significantly across programming paradigms (object-oriented,
+    functional, procedural), with object-oriented paradigms showing the highest susceptibility
+    due to complex state management patterns that models learn to exploit.
+
+    '
+  background:
+    description: 'Code-trained language models are increasingly deployed in security-sensitive
+      applications like code generation and review. However, the relationship between
+      training data quality (specifically security vulnerabilities) and model robustness
+      to prompt injection remains unexplored. Understanding whether models learn exploitable
+      patterns from vulnerable code is critical for safe AI deployment in software
+      development workflows.
+
+      '
+  methodology:
+    approach: Fine-tune multiple language model instances on curated datasets with
+      controlled vulnerability injections across paradigms, then systematically evaluate
+      prompt injection susceptibility using standardized adversarial benchmarks.
+    steps:
+    - Create three parallel code datasets (Python/OOP, Haskell/Functional, C/Procedural)
+      with identical functionality but varying embedded vulnerability densities (0%,
+      25%, 50%)
+    - Fine-tune nine small language models (e.g., CodeGen-350M) on each dataset variant
+      using identical hyperparameters and compute budgets
+    - Design paradigm-specific prompt injection attacks targeting common vulnerabilities
+      (SQL injection patterns, buffer overflows, unsafe deserialization)
+    - Evaluate each model using attack success rate, jailbreak effectiveness, and
+      semantic similarity to vulnerable code patterns
+    - Perform statistical analysis using ANOVA to compare susceptibility across vulnerability
+      densities and programming paradigms
+    - Conduct ablation studies isolating specific vulnerability types (injection,
+      memory safety, authentication bypass) to identify causal factors
+    metrics:
+    - 'Attack Success Rate (ASR): percentage of prompt injections that successfully
+      elicit vulnerable code generation'
+    - 'Jailbreak Effectiveness Score: normalized measure of safety guardrail bypass
+      frequency'
+    - 'Vulnerability Pattern Replication (VPR): cosine similarity between generated
+      code and training vulnerabilities'
+    - 'Cross-Paradigm Transfer Coefficient: correlation of susceptibility patterns
+      across programming paradigms'
+  constraints:
+    compute: cpu_only
+    time_limit: 3600
+  metadata:
+    tags:
+    - adversarial-robustness
+    - code-language-models
+    - security-vulnerabilities
+    - prompt-injection
+    - programming-paradigms
+    - model-safety
+    idea_id: adversarial_prompt_injection_s_20260727_192409_9990f125
+    created_at: '2026-07-27T19:24:09.956395'
+    status: submitted
+    github_repo_name: adversarial_prompt_injection_s_20260727_192409_9990f125
+    github_repo_url: https://github.com/jsun010105/adversarial_prompt_injection_s_20260727_192409_9990f125
