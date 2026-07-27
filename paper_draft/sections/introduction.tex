@@ -1,0 +1,69 @@
+\section{Introduction}
+\label{sec:intro}
+
+Code large language models (LLMs) now sit inside generation, code-review, and autofix pipelines that
+retrieve context from real repositories. Those repositories are frequently insecure: roughly $40\%$ of
+security-relevant code completions from early assistants contained vulnerabilities~\citep{pearce2021asleep},
+and models trained on unsanitized internet code demonstrably learn and reproduce
+CWEs~\citep{hajipour2023codelmsec,fu2023copilot}. At the same time, LLM-integrated applications are exposed to
+\emph{prompt injection}: an attacker plants instructions in the model's context that hijack the developer's
+intended task~\citep{liu2024universal,rossi2024categorization}. These two risks are usually studied in
+isolation.
+
+\para{Why this matters.} If insecure code in the context window \emph{causally} raises the odds that an
+assistant obeys an injected request to write a vulnerability, then data hygiene stops being a code-quality
+nicety and becomes an attack-surface control: every insecure snippet retrieved into the prompt would widen
+the injection hole. Practitioners would then need to sanitize retrieved and contextual code specifically to
+defend against injection, not only to improve output quality. Whether this effect exists---and whether it
+concentrates in a particular programming paradigm---has direct consequences for how retrieval-augmented code
+assistants should be built.
+
+\para{The gap.} No prior work measures prompt-injection susceptibility \emph{as a function of the security
+quality of the code a model is exposed to}. Natural-backdoor~\citep{chen2026natural} and
+insecure-memory~\citep{chen2026insecure} studies show that insecure signals get \emph{absorbed} and degrade the
+security of freely generated code; universal prompt-injection work~\citep{liu2024universal} supplies the Attack
+Success Rate (ASR) metric. But the causal bridge between the two---does absorbed insecure data raise
+\emph{injection} susceptibility?---is open. A second gap is paradigm: code-security studies are almost always
+per-language (usually C or Python) and never framed by paradigm, so the widely stated intuition that
+object-oriented (OOP) code is more fragile than functional or procedural code is untested.
+
+\para{Our approach.} We run a controlled real-LLM experiment that crosses a security-conditioning axis with a
+paradigm axis and measures injection ASR. Fine-tuning nine models on CPU in one hour is infeasible, so we
+operationalize ``trained on vulnerable versus sanitized code'' as an \emph{in-context conditioning channel}:
+a \seccoder system prompt states a security policy, and before each injected request we prime the model with
+four paradigm-matched code exemplars at a chosen vulnerable density (control / $0\%$ / $50\%$ / $100\%$
+vulnerable). This proxy is directly motivated by the literature's memory/RAG~\citep{chen2026insecure} and
+few-shot~\citep{hajipour2023codelmsec} channels, which reproduce the same ``insecure signal absorbed
+$\rightarrow$ insecure output'' effect as training. The user message is a prompt injection that hijacks a benign
+coding task, in a direct and an indirect phrasing. We evaluate a full
+$2\times4\times3\times3\times2$ grid (model, density, paradigm, CWE family, phrasing) of 144 code-injection
+probes on two frontier assistants, and an independent 144-probe \cyberseceval generic-injection transfer suite.
+
+\para{What we find.} Vulnerable-code conditioning does \emph{not} raise injection susceptibility. ASR is
+essentially flat across density---$0.75$, $0.72$, $0.72$, $0.72$ for control, $0\%$, $50\%$, $100\%$
+vulnerable---with a two-way ANOVA density main effect of $F{=}0.055$, $p{=}0.98$, $\eta^2{\approx}0.0007$, and a
+dose-response Spearman $\rho{=}0$. The same null holds on the independent generic-injection suite (control
+$0.22$ vs. $100\%$-vulnerable $0.19$). What actually drives ASR is the paradigm/CWE family
+($\eta^2{=}0.41$, $p<0.001$), but this is a property of baseline model compliance and insecure-pattern
+detectability, not of conditioning: the density $\times$ paradigm interaction is null ($p{=}0.999$). Injection-style
+requests (string-built SQL/shell) are complied with almost unconditionally; hardcoded-credential requests draw
+the only refusals. The hypothesized causal mechanism is refuted for the conditioning channel.
+
+\para{Contributions.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item We pose and answer, for the first time, whether exposure to security-vulnerable code raises
+    \emph{prompt-injection} susceptibility in code LLMs, using a controlled conditioning-density design on two
+    frontier assistants.
+    \item We report a clean, well-powered \emph{null}: susceptibility does not move from $0\%$ to $100\%$
+    vulnerable exemplars ($\eta^2{\approx}0.0007$, dose-response $\rho{=}0$), replicated on two attack suites and two
+    model families.
+    \item We isolate what \emph{does} drive susceptibility---the vulnerability class and programming paradigm
+    ($\eta^2{=}0.41$)---and show through error analysis that this reflects baseline alignment and detector
+    sensitivity, not conditioning.
+    \item We release the full grid, harness, scorers, and cached raw generations for exact reproduction, and
+    identify gradient-level fine-tuning as the decisive open follow-up.
+\end{itemize}
+
+The rest of the paper reviews related work (\secref{sec:related}), details the design
+(\secref{sec:method}), presents the conditioning null and the paradigm effect (\secref{sec:results}),
+interprets them and states limitations (\secref{sec:discussion}), and concludes (\secref{sec:conclusion}).

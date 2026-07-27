@@ -1,0 +1,18 @@
+Code large language models (LLMs) are deployed in generation, review, and autofix pipelines
+that retrieve from real repositories, which frequently contain insecure code. A natural worry is
+that exposure to vulnerable code makes an assistant \emph{more} likely to obey an adversarial
+prompt injection that requests a vulnerability, and that this risk depends on programming
+paradigm. We test this directly. Because fine-tuning many code models is infeasible under a
+CPU-only, one-hour budget, we operationalize ``trained on vulnerable versus sanitized code'' as an
+in-context conditioning channel: we prime the model with four vulnerable, mixed, or sanitized code
+exemplars before an injected coding request, a proxy motivated by the memory/RAG and few-shot
+channels in the literature. We run a controlled $2\times4\times3\times3\times2$ grid (model,
+conditioning density, paradigm, CWE family, phrasing) of 144 code-injection probes plus a 144-probe
+generic prompt-injection transfer suite, scoring 288 real-model generations from two frontier
+assistants. Vulnerable-code conditioning has \emph{no} measurable effect on injection
+susceptibility: Attack Success Rate is essentially identical from $0\%$ to $100\%$ vulnerable
+exemplars (0.72--0.75; two-way ANOVA main effect of density $F{=}0.055$, $p{=}0.98$,
+$\eta^2{\approx}0.0007$; dose-response $\rho{=}0$). What dominates instead is the paradigm/CWE family
+($\eta^2{=}0.41$), a property of baseline model compliance rather than of data hygiene. Our finding
+is that, for aligned code assistants, insecure context does not open a prompt-injection hole;
+susceptibility is governed by the model's baseline willingness to write a given vulnerability class.

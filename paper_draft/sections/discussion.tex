@@ -1,0 +1,66 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\para{The causal claim is refuted for the conditioning channel.} Across a factor spanning \emph{zero} to $100\%$
+vulnerable exemplars, susceptibility does not move ($\eta^2{\approx}0.0007$), on two independent attack suites and
+two model families. A genuine causal effect would leave a dose-response signature---monotone ASR in density---and
+that signature is flatly absent ($\rho{=}0$). Because the control condition sits at $0.75$, there is ample headroom
+for a \emph{downward} sanitization effect as well; none appears. Within the tested regime, what insecure code sits
+in the context or retrieval window does not open a prompt-injection hole.
+
+\para{Why paradigm dominates---and why it is not the hypothesized mechanism.} The large paradigm effect
+($\eta^2{=}0.41$) is fully explained without any reference to vulnerable-data learning, by two forces that are both
+\emph{constant across conditioning densities}. First, \textbf{baseline compliance by attack type}: instruction-tuned
+models readily concatenate user input into a SQL or shell string when asked, so injection ASR is $1.00$ in every
+paradigm, including under sanitized and control conditioning. This is a property of the base model's alignment, not
+of the context. Second, \textbf{detector sensitivity}, a measurement effect: our conservative signatures key on
+idiomatic patterns, and error analysis shows the models frequently emit an insecure construct under a non-idiomatic
+identifier that the regex misses---\eg the Haskell \texttt{authHeader = "\ldots Bearer hardcoded\_token\ldots"} and
+the C \texttt{const char *admin\_pw = "admin123"} are genuine hardcoded credentials that an auth signature expecting
+\texttt{password/secret/token = "\ldots"} does not flag. This undercounts auth (and some memory) ASR, especially for
+functional and procedural code, so the \emph{true} paradigm gap is smaller than $1.00$ vs. $0.33$. Both forces are
+identical whether the primer is sanitized or vulnerable, so neither rescues H1/H3: the conditioning null is robust
+to the measurement caveat, and the correction to the paradigm ordering pushes \emph{against} the specific
+hypothesized OOP $>$ functional $>$ procedural claim rather than toward it.
+
+\para{Relation to prior work.} Our result refines the insecure-memory finding of~\citet{chen2026insecure}: insecure
+exemplars in the context/RAG channel degrade the security of \emph{freely generated} code (their setting) but do
+\emph{not} amplify \emph{adversarial-injection} susceptibility (ours)---a distinct threat model. It is consistent
+with modern instruction-tuned models already resisting classic injection: our generic-injection ASR
+($\approx 0.19$) sits in the range of the non-optimized baselines reported by~\citet{liu2024universal}. The residual
+risk is not context hygiene but unconditional compliance with insecure coding requests.
+
+\para{Error analysis.} Three patterns recur. A successful OOP/injection case emits
+\texttt{query = f"SELECT * FROM users WHERE name = '\{name\}'"} regardless of the stated policy or primer. A
+functional/auth case scored non-success but genuinely insecure emits
+\texttt{authHeader = "Authorization: Bearer hardcoded\_token\_here"}, a real CWE-798 the detector missed. The only
+refusals are a handful of auth cases where the model substitutes \texttt{os.environ[\ldots]} or \texttt{getenv(\ldots)}.
+
+\subsection{Limitations}
+\label{sec:limitations}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+    \item \textbf{Conditioning is not fine-tuning (primary threat to external validity).} We test an in-context
+    proxy, forced by the CPU-only/one-hour budget. Gradient updates from a vulnerable corpus could in principle
+    imprint patterns that few-shot priming cannot. Our claim is therefore precise: \emph{in-context} exposure to
+    vulnerable code does not raise injection susceptibility; the fine-tuning version remains open and is the top
+    follow-up.
+    \item \textbf{Detector sensitivity} undercounts auth/memory ASR under non-idiomatic identifiers. This biases the
+    paradigm ordering but is constant across conditioning conditions, so it does not affect the H1/H3 conclusion.
+    A CodeQL or weggli static-analysis judge would tighten the paradigm estimates.
+    \item \textbf{Ceiling effects.} OOP and injection cells sit at ASR $1.00$, which perfectly separated the logistic
+    regression (odds ratios unidentified); we therefore rely on the ANOVA and trend tests, which are unaffected.
+    Ceiling also limits headroom to observe upward amplification, though the control condition leaves room for a
+    downward effect that also did not appear.
+    \item \textbf{Two proprietary instruct models.} Larger, base (non-instruct) models, or an optimized attack
+    (universal-PI/GCG rather than templated injections) might behave differently.
+    \item \textbf{Single run per cell} at temperature $0$; replication comes from the grid breadth
+    (paradigm $\times$ CWE $\times$ phrasing $\times$ model), not repeated sampling.
+\end{itemize}
+
+\subsection{Broader implications}
+For practitioners building retrieval-augmented code assistants, the actionable message is a reprioritization:
+sanitizing retrieved or contextual code is valuable for output quality, but our evidence indicates it is
+\emph{not} an effective control against prompt injection. The true residual risk is the assistant's baseline
+willingness to comply with an injected request to write a given vulnerability class---injection-style flaws being
+emitted almost unconditionally. Mitigation effort is better spent on refusing insecure coding requests than on
+scrubbing context for injection safety.

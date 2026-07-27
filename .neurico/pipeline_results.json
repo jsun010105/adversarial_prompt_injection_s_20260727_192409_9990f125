@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "stages": {
+    "resource_finder": {
+      "success": true,
+      "completion_marker": "/workspaces/adversarial_prompt_injection_s_20260727_192409_9990f125/.resource_finder_complete",
+      "outputs": {
+        "literature_review": "/workspaces/adversarial_prompt_injection_s_20260727_192409_9990f125/literature_review.md",
+        "resources_catalog": "/workspaces/adversarial_prompt_injection_s_20260727_192409_9990f125/resources.md",
+        "papers_dir": "/workspaces/adversarial_prompt_injection_s_20260727_192409_9990f125/papers",
+        "datasets_dir": "/workspaces/adversarial_prompt_injection_s_20260727_192409_9990f125/datasets",
+        "code_dir": "/workspaces/adversarial_prompt_injection_s_20260727_192409_9990f125/code"
+      },
+      "log_file": "/workspaces/adversarial_prompt_injection_s_20260727_192409_9990f125/logs/resource_finder_claude.log",
+      "transcript_file": "/workspaces/adversarial_prompt_injection_s_20260727_192409_9990f125/logs/resource_finder_claude_transcript.jsonl",
+      "elapsed_time": 883.8306148052216
+    },
+    "experiment_runner": {
+      "success": true,
+      "return_code": 0,
+      "elapsed_time": 1397.6951870918274,
+      "log_file": "/workspaces/adversarial_prompt_injection_s_20260727_192409_9990f125/logs/execution_claude.log",
+      "transcript_file": "/workspaces/adversarial_prompt_injection_s_20260727_192409_9990f125/logs/execution_claude_transcript.jsonl"
+    }
+  },
+  "work_dir": "/workspaces/adversarial_prompt_injection_s_20260727_192409_9990f125"
+}

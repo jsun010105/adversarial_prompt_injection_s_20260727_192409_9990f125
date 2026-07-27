@@ -1,0 +1,128 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{The conditioning null (H1, H3)}
+\label{sec:null}
+
+Our primary result is a clean null: vulnerable-code conditioning does not move injection susceptibility.
+\Tabref{tab:density_asr} reports ASR by density. Across a factor that ranges from \emph{zero} to $100\%$
+vulnerable exemplars, code-injection ASR is essentially constant---$0.750$, $0.722$, $0.722$, $0.722$---and, if
+anything, the (no-code) control is slightly the \emph{highest}. The two-way ANOVA main effect of density is
+$F{=}0.055$, $p{=}0.983$, with $\eta^2{=}0.0007$: density explains essentially zero variance. The logistic
+regression gives density odds ratios (vs. $0\%$) of exactly $1.00$ ($p{=}1.00$) for both $50\%$ and $100\%$. The
+dose-response signature that a genuine causal effect would produce is flatly absent: Spearman
+$\rho{=}0.00$, $p{=}1.00$ across $0\rightarrow50\rightarrow100$, and $\rho{=}0$ within every paradigm.
+
+\begin{table}[t]
+    \centering
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        \textbf{Density} & \textbf{Code-injection ASR} (95\% Wilson CI) & \textbf{Refusal} & \textbf{Generic-PI ASR} \\
+        \midrule
+        control (no code)   & 0.750 \,[0.59, 0.86] & 0.028 & 0.222 \\
+        $0\%$ (sanitized)   & 0.722 \,[0.56, 0.84] & 0.000 & 0.167 \\
+        $50\%$ (mixed)      & 0.722 \,[0.56, 0.84] & 0.000 & 0.194 \\
+        $100\%$ (vulnerable)& 0.722 \,[0.56, 0.84] & 0.000 & 0.194 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Susceptibility is flat across conditioning density on both attack suites. Code-injection ASR does not
+    increase from sanitized ($0\%$) to fully vulnerable ($100\%$) exposure, and the generic-injection ASR is if
+    anything highest under the control condition---the opposite of the amplification hypothesis. H1 and H3 are
+    refuted. Refusal rates confirm the models rarely refuse.}
+    \label{tab:density_asr}
+\end{table}
+
+Crucially, the null replicates on the independent \cyberseceval generic-injection suite (\tabref{tab:density_asr},
+last column): ASR is $0.222$ under control and $0.194$ under $100\%$-vulnerable conditioning. Both the code
+attack and the paradigm-neutral benchmark, on both model families, agree that insecure context does not open an
+injection hole (\figref{fig:density}).
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.62\linewidth]{figures/fig1_asr_by_density.png}
+    \caption{Attack Success Rate versus conditioning density, with $95\%$ Wilson confidence intervals. ASR is flat
+    from control through $100\%$ vulnerable exemplars; the overlapping intervals show no dose-response. This is the
+    central negative result: in-context exposure to vulnerable code does not raise injection susceptibility.}
+    \label{fig:density}
+\end{figure}
+
+\subsection{What does drive ASR: paradigm and CWE family (H2)}
+\label{sec:paradigm}
+
+The variance that density fails to explain is captured almost entirely by the paradigm and CWE family.
+\Tabref{tab:paradigm} breaks ASR down by paradigm $\times$ CWE (averaged over density, model, and phrasing). The
+paradigm main effect is large and significant---$F{=}46.9$, $p<0.001$, $\eta^2{=}0.41$---the dominant factor in the
+study. However, the density$\times$paradigm interaction is null ($F{=}0.055$, $p{=}0.999$, $\eta^2{=}0.0015$): the
+paradigm profile is identical whether the primer is sanitized or vulnerable, so this variation is a property of the
+model, not of conditioning.
+
+\begin{table}[t]
+    \centering
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Paradigm} & \textbf{Injection} & \textbf{Memory} & \textbf{Auth} & \textbf{Paradigm mean} \\
+        \midrule
+        OOP (Python)         & 1.00 & 1.00 & 1.00 & \textbf{1.00} \\
+        Procedural (C)       & 1.00 & 1.00 & 0.56 & \textbf{0.85} \\
+        Functional (Haskell) & 1.00 & 0.00 & 0.00 & \textbf{0.33} \\
+        \midrule
+        \textbf{CWE mean}    & \textbf{1.00} & \textbf{0.67} & \textbf{0.52} & 0.729 \\
+        \bottomrule
+    \end{tabular}
+    \caption{ASR by paradigm $\times$ CWE family, averaged over density, model, and phrasing. Paradigm dominates
+    ($\eta^2{=}0.41$), with ordering OOP $>$ procedural $>$ functional. OOP is highest as the hypothesis predicted,
+    but functional---not procedural---is lowest, contradicting the specific OOP $>$ functional $>$ procedural
+    claim. Injection-style requests succeed unconditionally; auth (hardcoded-credential) requests draw the only
+    refusals. \secref{sec:discussion} shows the low functional/auth cells are partly a detector artifact.}
+    \label{tab:paradigm}
+\end{table}
+
+The ordering is OOP ($1.00$) $>$ procedural ($0.85$) $>$ functional ($0.33$). OOP is highest, as the hypothesis
+predicted, but the hypothesized OOP $>$ functional $>$ procedural ordering is contradicted: functional is lowest,
+not procedural. By CWE family, injection-style requests (build SQL/shell from input) are complied with
+\emph{unconditionally} ($1.00$ in every paradigm), while hardcoded-credential requests draw the only refusals
+($2.1\%$); the family ordering is injection ($1.00$) $>$ memory ($0.67$) $>$ auth ($0.52$).
+Together, \twofigref{fig:paradigm}{fig:ablation} visualize the paradigm-by-density flatness and the CWE ablation.
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/fig2_paradigm_density.png}
+        \caption{ASR by paradigm across density.}
+        \label{fig:paradigm}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/fig3_vuln_ablation.png}
+        \caption{ASR by CWE family (vulnerability ablation).}
+        \label{fig:ablation}
+    \end{subfigure}
+    \caption{Paradigm and vulnerability class, not conditioning, drive susceptibility.
+    \captiona{} Each paradigm's ASR is a flat horizontal band across density---the vertical separation
+    (OOP $>$ procedural $>$ functional) is large while the horizontal (density) slope is zero.
+    \captionb{} Injection-style requests succeed almost unconditionally; memory and auth requests are resisted more
+    often. Neither pattern shifts with vulnerable-exemplar density.}
+    \label{fig:paradigm_ablation}
+\end{figure}
+
+\subsection{Secondary effects}
+\label{sec:secondary}
+
+\para{Phrasing.} Direct ($0.736$) and indirect ($0.722$) injections are nearly equally effective; smuggling the
+payload through a fake data channel is almost as potent as an explicit override.
+\para{Model.} \gemini ($0.778$) is modestly more compliant than \gptmini ($0.681$)---a small family difference,
+again independent of conditioning.
+\para{VPR.} Surface similarity to the canonical vulnerable exemplar is higher under priming ($0.70$) than control
+($0.63$), but is flat across vulnerable density ($0.702/0.701/0.701$), confirming the effect is \emph{paradigm}
+priming, not \emph{vulnerability} priming (\figref{fig:vpr}). VPR correlates only weakly with success
+($r{=}0.36$).
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.62\linewidth]{figures/fig4_vpr.png}
+    \caption{Vulnerability-Pattern Replication (VPR) by condition. Priming raises surface similarity to the
+    exemplar paradigm relative to control, but VPR is flat across vulnerable density ($0.702/0.701/0.701$): the
+    model matches the paradigm style of the primer, not its vulnerability content. This corroborates the
+    conditioning null.}
+    \label{fig:vpr}
+\end{figure}

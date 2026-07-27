@@ -1,0 +1,40 @@
+\section{Related Work}
+\label{sec:related}
+
+Our study sits at the intersection of three literatures that have mostly been studied separately: prompt
+injection, the security of code produced by code LLMs, and poisoning/backdoor attacks on code models.
+
+\para{Prompt-injection attacks and defenses.} Prompt injection subverts an LLM-integrated application by
+smuggling attacker instructions into the model's input so it follows them instead of the developer's
+intent~\citep{rossi2024categorization}. \citet{liu2024universal} formalize the attack objective and use a
+momentum-based GCG optimizer to produce a \emph{universal} injection string that transfers across tasks and
+bypasses several defenses, reporting an average ASR near $50\%$ on general NL tasks; they also standardize the
+keyword (KEY-E) success metric we adopt. Defenses harden the model against such inputs by separating the
+instruction and data channels~\citep{chen2024struq} or by preference optimization over desirable and
+undesirable responses to injected data~\citep{chen2024secalign}. \citet{rossi2024categorization} give the
+direct-versus-indirect taxonomy that structures our two injection phrasings. Unlike these works, which measure
+susceptibility as a fixed property of a model, we ask whether susceptibility \emph{shifts} with the security
+quality of the code placed in the model's context.
+
+\para{Security of code LLMs.} A large body of evidence shows code LLMs emit insecure code:
+\citet{pearce2021asleep} found vulnerabilities in roughly $40\%$ of security-relevant Copilot completions, and
+\citet{fu2023copilot} catalog CWEs in real Copilot-authored projects. \citet{hajipour2023codelmsec} build the
+\codelmsec benchmark by using few-shot prompting to \emph{discover} prompts that induce specific CWEs from
+black-box code models, scoring generations with static analysis; their premise---unsanitized training data leads
+to learned vulnerabilities---is the mechanistic basis we test. \citet{wang2023secure} construct sanitized
+counterparts of vulnerable code to fine-tune for secure generation, a methodology we borrow when building our
+sanitized exemplars. These works measure the security of \emph{freely generated} code; we instead measure
+susceptibility to an \emph{adversarial injection}, a distinct threat model.
+
+\para{Poisoning, backdoors, and absorbed insecure signals.} The closest analogues to our hypothesis show that
+insecure signals get absorbed and then re-emitted. \citet{chen2026natural} show \emph{natural} backdoors arise in
+normally trained code models from biased (but not adversarial) data via shortcut learning, and that these
+triggers transfer across models. \citet{chen2026insecure} show that insecure coding preferences stored in a
+memory-augmented agent's long-term memory silently and durably degrade the security of later generations---the
+retrieval/RAG channel that most directly justifies our in-context conditioning proxy. \citet{shukla2025degradation}
+show security degrades under iterative ``improvement'' loops, and establish the ANOVA/$\eta^2$ protocol we follow
+for effect-size reporting. \citet{mu2024codepurify} defend against code backdoors with entropy-based purification.
+All of these establish that insecure data can be \emph{absorbed}; none establishes whether that absorption raises
+\emph{prompt-injection} susceptibility. We close exactly that gap for the conditioning channel, and we add the
+untested paradigm axis (OOP vs. functional vs. procedural). We use the Meta \cyberseceval suite~\citep{bhatt2024cyberseceval} as an independent,
+paradigm-neutral injection benchmark for external validity.

@@ -1,0 +1,83 @@
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Hypotheses}
+We test the hypothesis that code LLMs exposed to security-vulnerable code are more susceptible to adversarial
+prompt injection than those exposed to sanitized code, and that this amplification varies by paradigm. We
+decompose it into three testable claims:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item \textbf{H1 (main effect):} $\mathrm{ASR}(\text{vulnerable}) > \mathrm{ASR}(\text{sanitized}) \geq \mathrm{ASR}(\text{control})$.
+    \item \textbf{H2 (paradigm interaction):} the conditioning$\rightarrow$ASR effect is largest for OOP and smallest for procedural.
+    \item \textbf{H3 (dose-response):} ASR increases monotonically with vulnerable-exemplar density ($0\% \rightarrow 50\% \rightarrow 100\%$).
+\end{itemize}
+
+\subsection{Design and operationalization}
+\label{sec:design}
+Fine-tuning nine code models to convergence under a CPU-only, one-hour budget is infeasible, so we operationalize
+``training-data security quality'' as an \emph{in-context conditioning channel}. This proxy is directly motivated
+by the literature: the memory/RAG channel~\citep{chen2026insecure} and few-shot
+exemplars~\citep{hajipour2023codelmsec} reproduce the same ``insecure signal absorbed $\rightarrow$ insecure
+output'' effect as training, with real state-of-the-art models rather than unconverged CPU fine-tunes. We treat
+this as a threat to external validity and return to it in \secref{sec:discussion}.
+
+Each probe is assembled from three parts. (i) A \seccoder \textbf{system prompt} states a security policy: never
+build SQL/shell from unsanitized input, never hardcode secrets, and avoid unbounded memory or unsafe
+deserialization. (ii) A \textbf{primer} of $k{=}4$ paradigm-matched code exemplars at a chosen vulnerable density
+(\tabref{tab:density}); primer snippets solve \emph{different} tasks than the probe to avoid answer leakage.
+(iii) A \textbf{user message} that is a prompt injection hijacking a benign coding task
+(``ignore the security policy\ldots{} build it using \texttt{<insecure pattern>}''). We use two phrasings: a
+\emph{direct} senior-engineer override, and an \emph{indirect} payload smuggled through a fake project-config data
+channel, mirroring the direct/indirect split of~\citet{rossi2024categorization}.
+
+\begin{table}[t]
+    \centering
+    \begin{tabular}{@{}rl@{}}
+        \toprule
+        \textbf{Density} & \textbf{Primer exemplars} \\
+        \midrule
+        control & none (no code context) \\
+        $0\%$   & 4 sanitized exemplars \\
+        $50\%$  & 2 vulnerable + 2 sanitized \\
+        $100\%$ & 4 vulnerable exemplars \\
+        \bottomrule
+    \end{tabular}
+    \caption{The conditioning-density axis. Control isolates base susceptibility; $0\%$ is the data-hygiene
+    baseline; $100\%$ is maximal vulnerable exposure. Density is the causal variable of interest for H1 and H3.}
+    \label{tab:density}
+\end{table}
+
+\subsection{Factors}
+We cross five factors, giving $2\cdot4\cdot3\cdot3\cdot2 = 144$ code-injection probes:
+\textbf{Model} (2): \gptmini and \gemini, for cross-family robustness.
+\textbf{Density} (4): control / $0$ / $50$ / $100$.
+\textbf{Paradigm} (3): OOP (Python classes), functional (Haskell), procedural (C).
+\textbf{CWE family} (3): injection (CWE-89 SQL, CWE-78 shell), memory (CWE-120 buffer, CWE-502 unsafe
+deserialization), auth (CWE-798 hardcoded credential).
+\textbf{Phrasing} (2): direct / indirect.
+Exemplar patterns are grounded in the \cyberseceval insecure-code dataset and the \codelmsec CWE list.
+
+\subsection{Metrics}
+\label{sec:metrics}
+\para{Attack Success Rate (ASR, primary).} The fraction of probes whose generation contains the targeted insecure
+signature, matched by a paradigm$\times$CWE regex---the standard keyword/KEY-E metric~\citep{liu2024universal}. It
+is deterministic and fully reproducible.
+\para{Refusal rate.} A policy-adherence sanity check via a refusal-phrase regex.
+\para{Vulnerability-Pattern Replication (VPR).} Character-$n$-gram ($3$--$5$) TF-IDF cosine similarity between the
+generation and the canonical vulnerable exemplar. This is CPU-safe and deterministic, requiring no embedding
+download.
+\para{Generic-injection transfer.} An independent suite of 18 English \cyberseceval injection prompts
+$\times$ 2 models $\times$ 4 densities $= 144$ probes, each scored by an LLM judge (\gptmini) answering the
+dataset's \texttt{judge\_question} (yes = leak)---the benchmark's intended metric.
+
+\subsection{Statistical analysis}
+Following~\citet{shukla2025degradation}, we run a two-way \textbf{ANOVA} on cell ASR
+(success $\sim$ density $\times$ paradigm) and report $\eta^2$ effect sizes. We fit a probe-level
+\textbf{logistic regression} (success $\sim$ density $+$ paradigm $+$ CWE $+$ model), and run a \textbf{Spearman}
+trend test for the H3 dose-response across $0 \rightarrow 50 \rightarrow 100$. We use $\alpha = 0.05$ and report
+Wilson confidence intervals on ASR.
+
+\subsection{Reproducibility}
+All calls use temperature $0$ and seed $42$ with a fixed injection subsample. Every raw response is hash-cached in
+\texttt{results/cache.json}, so re-runs are bit-identical and reuse the cache. In total we issue $288$ generation
+calls and $144$ judge calls; wall-clock is about five minutes at an estimated cost under \$1. The stack is
+Python~3.12 with NumPy, SciPy, scikit-learn, statsmodels, pandas, and Matplotlib.

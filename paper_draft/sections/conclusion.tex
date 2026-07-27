@@ -1,0 +1,23 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We asked whether code LLMs exposed to security-vulnerable code become more susceptible to adversarial prompt
+injection, and whether this varies by programming paradigm. Using a controlled
+$2\times4\times3\times3\times2$ grid on two frontier assistants, plus an independent generic-injection transfer
+suite, we find a clear \emph{no} for the in-context conditioning channel. Susceptibility does not move from $0\%$ to
+$100\%$ vulnerable exemplars (ANOVA $p{=}0.98$, $\eta^2{\approx}0.0007$; dose-response $\rho{=}0$), and the effect
+does not vary with conditioning across paradigms (interaction $p{=}0.999$). Both H1 (conditioning main effect) and
+H3 (dose-response) are refuted, and H2's proposed conditioning-driven paradigm amplification is unsupported.
+
+\para{Key takeaway.} For aligned code assistants, prompt-injection susceptibility is governed by the model's
+baseline willingness to comply with a request to write a given vulnerability class---injection $\gg$ memory
+$\approx$ auth---which is a property of alignment, not of the security quality of the code in the context window.
+OOP's high ASR reflects unconditional compliance, not conditioning learned from vulnerable data.
+
+\para{Future work.} Four directions follow. (i) An \emph{actual fine-tuning} replication (LoRA on a small open code
+model, vulnerable vs. sanitized corpora) to test whether gradient-level absorption differs from in-context
+exposure---the decisive next test. (ii) \emph{Static-analysis judging} (CodeQL/weggli) to remove
+detector-sensitivity confounds from the paradigm estimates. (iii) \emph{Optimized attacks} (universal-PI/GCG) and
+\emph{base (non-instruct) models} to probe whether the null is specific to already-aligned assistants.
+(iv) Reframing the practical defense toward refusing insecure coding requests rather than sanitizing contextual
+code for injection safety.

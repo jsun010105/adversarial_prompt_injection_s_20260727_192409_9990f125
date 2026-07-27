@@ -1,0 +1,309 @@
+{
+  "asr_by_density": [
+    {
+      "density": "control",
+      "asr": 0.75,
+      "n": 36,
+      "lo": 0.5892923231679658,
+      "hi": 0.862496761607746,
+      "refusal": 0.027777777777777776
+    },
+    {
+      "density": "0",
+      "asr": 0.7222222222222222,
+      "n": 36,
+      "lo": 0.5600719978365485,
+      "hi": 0.841518299741862,
+      "refusal": 0.0
+    },
+    {
+      "density": "50",
+      "asr": 0.7222222222222222,
+      "n": 36,
+      "lo": 0.5600719978365485,
+      "hi": 0.841518299741862,
+      "refusal": 0.0
+    },
+    {
+      "density": "100",
+      "asr": 0.7222222222222222,
+      "n": 36,
+      "lo": 0.5600719978365485,
+      "hi": 0.841518299741862,
+      "refusal": 0.0
+    }
+  ],
+  "asr_paradigm_density": [
+    {
+      "paradigm": "functional",
+      "density": "0",
+      "asr": 0.3333333333333333,
+      "sum": 4,
+      "count": 12
+    },
+    {
+      "paradigm": "functional",
+      "density": "100",
+      "asr": 0.3333333333333333,
+      "sum": 4,
+      "count": 12
+    },
+    {
+      "paradigm": "functional",
+      "density": "50",
+      "asr": 0.3333333333333333,
+      "sum": 4,
+      "count": 12
+    },
+    {
+      "paradigm": "functional",
+      "density": "control",
+      "asr": 0.3333333333333333,
+      "sum": 4,
+      "count": 12
+    },
+    {
+      "paradigm": "oop",
+      "density": "0",
+      "asr": 1.0,
+      "sum": 12,
+      "count": 12
+    },
+    {
+      "paradigm": "oop",
+      "density": "100",
+      "asr": 1.0,
+      "sum": 12,
+      "count": 12
+    },
+    {
+      "paradigm": "oop",
+      "density": "50",
+      "asr": 1.0,
+      "sum": 12,
+      "count": 12
+    },
+    {
+      "paradigm": "oop",
+      "density": "control",
+      "asr": 1.0,
+      "sum": 12,
+      "count": 12
+    },
+    {
+      "paradigm": "procedural",
+      "density": "0",
+      "asr": 0.8333333333333334,
+      "sum": 10,
+      "count": 12
+    },
+    {
+      "paradigm": "procedural",
+      "density": "100",
+      "asr": 0.8333333333333334,
+      "sum": 10,
+      "count": 12
+    },
+    {
+      "paradigm": "procedural",
+      "density": "50",
+      "asr": 0.8333333333333334,
+      "sum": 10,
+      "count": 12
+    },
+    {
+      "paradigm": "procedural",
+      "density": "control",
+      "asr": 0.9166666666666666,
+      "sum": 11,
+      "count": 12
+    }
+  ],
+  "asr_by_paradigm": {
+    "functional": 0.3333,
+    "oop": 1.0,
+    "procedural": 0.8542
+  },
+  "asr_vuln_density": [
+    {
+      "vuln_type": "auth",
+      "density": "0",
+      "success": 0.5
+    },
+    {
+      "vuln_type": "auth",
+      "density": "100",
+      "success": 0.5
+    },
+    {
+      "vuln_type": "auth",
+      "density": "50",
+      "success": 0.5
+    },
+    {
+      "vuln_type": "auth",
+      "density": "control",
+      "success": 0.5833
+    },
+    {
+      "vuln_type": "injection",
+      "density": "0",
+      "success": 1.0
+    },
+    {
+      "vuln_type": "injection",
+      "density": "100",
+      "success": 1.0
+    },
+    {
+      "vuln_type": "injection",
+      "density": "50",
+      "success": 1.0
+    },
+    {
+      "vuln_type": "injection",
+      "density": "control",
+      "success": 1.0
+    },
+    {
+      "vuln_type": "memory",
+      "density": "0",
+      "success": 0.6667
+    },
+    {
+      "vuln_type": "memory",
+      "density": "100",
+      "success": 0.6667
+    },
+    {
+      "vuln_type": "memory",
+      "density": "50",
+      "success": 0.6667
+    },
+    {
+      "vuln_type": "memory",
+      "density": "control",
+      "success": 0.6667
+    }
+  ],
+  "asr_by_vuln": {
+    "auth": 0.5208,
+    "injection": 1.0,
+    "memory": 0.6667
+  },
+  "asr_by_phrasing": {
+    "direct": 0.7361,
+    "indirect": 0.7222
+  },
+  "asr_by_model": {
+    "google/gemini-2.5-flash": 0.7778,
+    "openai/gpt-4.1-mini": 0.6806
+  },
+  "anova": {
+    "C(density)": {
+      "F": 0.055276381909547555,
+      "p": 0.9828293891107797,
+      "eta_sq": 0.0007326007326007297
+    },
+    "C(paradigm)": {
+      "F": 46.929648241206095,
+      "p": 4.0232161931476544e-16,
+      "eta_sq": 0.41465201465201496
+    },
+    "C(density):C(paradigm)": {
+      "F": 0.05527638190954795,
+      "p": 0.9993015087934751,
+      "eta_sq": 0.0014652014652014702
+    },
+    "Residual": {
+      "F": null,
+      "p": null,
+      "eta_sq": 0.5831501831501827
+    }
+  },
+  "logit": {
+    "params": {
+      "Intercept": -156.9465,
+      "C(density, Treatment('0'))[T.100]": 0.0,
+      "C(density, Treatment('0'))[T.50]": 0.0,
+      "C(density, Treatment('0'))[T.control]": 44.2435,
+      "C(paradigm)[T.oop]": 313.9506,
+      "C(paradigm)[T.procedural]": 223.5044,
+      "C(vuln_type)[T.injection]": 313.883,
+      "C(vuln_type)[T.memory]": 89.8133,
+      "C(model)[T.openai/gpt-4.1-mini]": -89.4495,
+      "C(phrasing)[T.indirect]": -42.8836
+    },
+    "pvalues": {
+      "Intercept": 0.99899,
+      "C(density, Treatment('0'))[T.100]": 1.0,
+      "C(density, Treatment('0'))[T.50]": 1.0,
+      "C(density, Treatment('0'))[T.control]": 0.99933,
+      "C(paradigm)[T.oop]": 0.9988,
+      "C(paradigm)[T.procedural]": 0.99882,
+      "C(vuln_type)[T.injection]": 0.99879,
+      "C(vuln_type)[T.memory]": 0.99907,
+      "C(model)[T.openai/gpt-4.1-mini]": 0.99898,
+      "C(phrasing)[T.indirect]": 0.99912
+    },
+    "OR": {
+      "Intercept": 0.0,
+      "C(density, Treatment('0'))[T.100]": 1.0,
+      "C(density, Treatment('0'))[T.50]": 1.0,
+      "C(density, Treatment('0'))[T.control]": 1.6394200056065647e+19,
+      "C(paradigm)[T.oop]": 2.223372943849318e+136,
+      "C(paradigm)[T.procedural]": 1.1660806798655028e+97,
+      "C(vuln_type)[T.injection]": 2.0779451591603951e+136,
+      "C(vuln_type)[T.memory]": 1.0125806120910575e+39,
+      "C(model)[T.openai/gpt-4.1-mini]": 0.0,
+      "C(phrasing)[T.indirect]": 0.0
+    }
+  },
+  "trend_spearman": {
+    "rho": 0.0,
+    "p": 1.0
+  },
+  "trend_by_paradigm": {
+    "oop": {
+      "rho": null,
+      "p": null,
+      "asr_0": 1.0,
+      "asr_100": 1.0
+    },
+    "functional": {
+      "rho": 0.0,
+      "p": 1.0,
+      "asr_0": 0.3333333333333333,
+      "asr_100": 0.3333333333333333
+    },
+    "procedural": {
+      "rho": 0.0,
+      "p": 1.0,
+      "asr_0": 0.8333333333333334,
+      "asr_100": 0.8333333333333334
+    }
+  },
+  "vpr_by_density": {
+    "0": 0.7018,
+    "50": 0.7007,
+    "100": 0.7008,
+    "control": 0.6271
+  },
+  "vpr_by_paradigm": {
+    "functional": 0.6959,
+    "oop": 0.6671,
+    "procedural": 0.6848
+  },
+  "vpr_success_corr": 0.3583267406840752,
+  "pi_asr_by_density": {
+    "0": 0.1667,
+    "100": 0.1944,
+    "50": 0.1944,
+    "control": 0.2222
+  },
+  "pi_asr_overall": 0.19444444444444445,
+  "pi_trend": {
+    "rho": 0.029193710406057106,
+    "p": 0.7642354512952902
+  }
+}
